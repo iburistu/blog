@@ -1,0 +1,38 @@
+.fun-facts button {
+    display:inline-block;
+    border: none;
+    border-radius: 15px;
+    box-sizing: border-box;
+    text-decoration:none;
+    font-family:'Roboto',sans-serif;
+    font-weight:300;
+    text-align:center;
+    transition: all 0.2s;
+    background: #4eb5f1;
+    padding: 0 1rem;
+}
+.fun-facts button:hover {
+    color:#000000;
+    background-color: #a0d5f3;
+}
+.fun-facts hr {
+    margin-top: 2rem;
+}
+.fun-facts form {
+    display: flex;
+    flex-direction: column;
+    max-width: 20em;
+}
+.fun-facts input {
+    margin-bottom: 1rem;
+    font: inherit;
+}
+.fun-facts .submit {
+    max-width: 5rem;
+    padding: 0.5rem;
+}
+.fun-facts .fact {
+    align-self: center;
+    font-size: larger;
+    font-style: oblique;
+}

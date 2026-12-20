@@ -1,0 +1,3 @@
+User-agent: *
+
+sitemap: https://besidereal.com/sitemap-index.xml
