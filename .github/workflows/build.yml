@@ -2,9 +2,12 @@ name: Build and Deploy CI
 
 on:
   push:
-    branches: [ master ]
-  pull_request:
-    branches: [ master ]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
 
 jobs:
   build:
@@ -17,17 +20,22 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Deploy to staging (pull requests)
-        if: github.event_name == 'pull_request'
-        run: aws s3 sync dist/ s3://stg.besidereal.com --delete
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: "us-east-1"
-      - name: Deploy to production (master)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/master'
-        run: aws s3 sync dist/ s3://besidereal.com --delete
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: "us-east-1"
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::814308432282:role/gha-besidereal-prod
+          aws-region: us-east-1
+      # Cloudflare sits in front of S3 and honours these headers, so hashed
+      # assets are cached forever while HTML is always revalidated.
+      - name: Sync hashed assets
+        run: >
+          aws s3 sync dist/ s3://besidereal.com --delete
+          --exclude '*.html' --exclude '*.xml' --exclude 'robots.txt'
+          --exclude 'sw.js' --exclude 'site.webmanifest'
+          --cache-control 'public,max-age=31536000,immutable'
+      - name: Sync HTML, metadata and service worker
+        run: >
+          aws s3 sync dist/ s3://besidereal.com
+          --exclude '*' --include '*.html'
+          --include '*.xml' --include 'robots.txt'
+          --include 'sw.js' --include 'site.webmanifest'
+          --cache-control 'public,max-age=0,must-revalidate'

@@ -1,0 +1,54 @@
+name: PR build and staging deploy
+
+on:
+  pull_request:
+    branches: [master]
+
+# Two PRs writing the same bucket would interleave --delete syncs.
+concurrency:
+  group: pr-staging-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Only PRs into master stage, and never forks: fork PRs get no secrets,
+      # so the sync would fail on credentials. Their build still runs above.
+      - if: >-
+          github.base_ref == 'master' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::814308432282:role/gha-besidereal-staging
+          aws-region: us-east-1
+      - name: Sync hashed assets to staging
+        if: >-
+          github.base_ref == 'master' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        run: >
+          aws s3 sync dist/ s3://stg.besidereal.com --delete
+          --exclude '*.html' --exclude '*.xml' --exclude 'robots.txt'
+          --exclude 'sw.js' --exclude 'site.webmanifest'
+          --cache-control 'public,max-age=31536000,immutable'
+      - name: Sync HTML, metadata and service worker to staging
+        if: >-
+          github.base_ref == 'master' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        run: >
+          aws s3 sync dist/ s3://stg.besidereal.com
+          --exclude '*' --include '*.html'
+          --include '*.xml' --include 'robots.txt'
+          --include 'sw.js' --include 'site.webmanifest'
+          --cache-control 'public,max-age=0,must-revalidate'
