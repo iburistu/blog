@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base>
+  <section class="intro">
+    <h1>Hi, I'm Zack.</h1>
+    <p>I write about code, and occasionally other things, here.</p>
+  </section>
+  <PostList posts={posts} />
+  <p class="all-posts"><a href="/posts">all posts <span class="arrow" aria-hidden="true">→</span></a></p>
+</Base>

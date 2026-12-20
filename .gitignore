@@ -60,9 +60,9 @@ typings/
 .env.*
 !.env.example
 
-.cache
-**/.cache
-public
+
+dist/
+.astro/
 
 .idea
 .vscode

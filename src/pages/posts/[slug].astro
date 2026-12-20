@@ -1,0 +1,45 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import { formatDate, getPosts, tagSlug } from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({
+    params: { slug: post.data.slug.replace(/^\/posts\//, '') },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const hasToc = headings.some((h) => h.depth >= 2);
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class:list={['post-article', { 'has-toc': hasToc }]}>
+    <header class="post-header">
+      <h1>{post.data.title}</h1>
+      <p class="post-description">{post.data.description}</p>
+      <div class="meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <ul class="tags">
+          {
+            post.data.tags.map((tag) => (
+              <li>
+                <a class="tag" href={`/tags/${tagSlug(tag)}`}>
+                  {tag}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </header>
+    {hasToc && <TableOfContents headings={headings} />}
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>

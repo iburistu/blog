@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getPosts, tagSlug } from '../../lib/posts';
+
+const posts = await getPosts();
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+---
+
+<Base title="tags">
+  <h1>tags</h1>
+  <ul class="tag-list">
+    {
+      tags.map((tag) => (
+        <li>
+          <a class="tag" href={`/tags/${tagSlug(tag)}`}>
+            {tag}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</Base>
