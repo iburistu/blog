@@ -46,7 +46,7 @@ const links = [
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={ahnFont} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={scpFont} as="font" type="font/woff2" crossorigin />
-    <script is:inline>
+    <script is:inline data-cfasync="false">
       try {
         var theme = localStorage.getItem('theme');
         if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
@@ -88,7 +88,7 @@ const links = [
     <main id="main">
       <slot />
     </main>
-    <script is:inline>
+    <script is:inline data-cfasync="false">
       (function () {
         document.querySelectorAll('pre.astro-code').forEach(function (pre) {
           var btn = document.createElement('button');
@@ -110,7 +110,7 @@ const links = [
         });
       })();
     </script>
-    <script is:inline>
+    <script is:inline data-cfasync="false">
       (function () {
         var root = document.documentElement;
         var btn = document.getElementById('theme-toggle');
